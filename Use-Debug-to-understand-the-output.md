@@ -4,7 +4,7 @@
 
 ## Reading a v2.4.5 trace
 
-This section covers the pre-release v2.4.5 code at `ecae691` with database 2.5.2. For a v2.4.4 log, go straight to the 15 archived examples below. [Wiki home](https://github.com/limcintyre/RBCeq2/wiki/Home) · [v2.4.5 input and output guide](https://github.com/limcintyre/RBCeq2/blob/ecae691ec59b3c50fdb946177d699f3b9a48e461/README.md) · [Archived v2.4.4 examples](#archived-v244-worked-examples)
+This section covers RBCeq2 v2.4.5 with database v2.5.2. The KEL examples were recorded on `ecae691`, which has the same source tree as the release tag. For a v2.4.4 log, go straight to the 15 archived examples below. [Wiki home](https://github.com/limcintyre/RBCeq2/wiki/Home) · [v2.4.5 input and output guide](https://github.com/limcintyre/RBCeq2/blob/v2.4.5/README.md) · [Archived v2.4.4 examples](#archived-v244-worked-examples)
 
 Find the run UUID in the genotype TSV header and match it to the log. Check the genome build and options, especially `strict`, `no_filter` and `phased`. Search for `Sample: SAMPLE_ID BG Name: SYSTEM`. Read from that line through the underscore separator, then look for earlier warnings for the same sample and group. Some groups have no detailed block. The genotype and phenotype tables still give their reported results.
 
@@ -72,7 +72,7 @@ For gVCF input, `<NON_REF>` and `<*>` stand for unspecified alternates. Search t
 
 ### Reading RH annotations
 
-In a supported long-read `--RH` run, read the coding annotation beside the genomic token for the selected build. For example, on GRCh38, `1:25420739_G_C` in RHCE maps to `c.48C>G`, and `1:25321953_TTTCTGG_T` in RHD maps to `c.1219_1224delTTCTGG`. A displayed `(None)` means this exact token lacks a coding annotation. Read its genotype state separately. [Build-specific transcript mappings](https://github.com/limcintyre/RBCeq2/blob/ecae691ec59b3c50fdb946177d699f3b9a48e461/src/rbceq2/core_logic/constants.py)
+In a supported long-read `--RH` run, read the coding annotation beside the genomic token for the selected build. For example, on GRCh38, `1:25420739_G_C` in RHCE maps to `c.48C>G`, and `1:25321953_TTTCTGG_T` in RHD maps to `c.1219_1224delTTCTGG`. A displayed `(None)` means this exact token lacks a coding annotation. Read its genotype state separately. [Build-specific transcript mappings](https://github.com/limcintyre/RBCeq2/blob/v2.4.5/src/rbceq2/core_logic/constants.py)
 
 For `RHCE*02.10.01` and `RHCE*02.10.02`, database 2.5.2 places uncertain expression on RH2 (C) and records weak partial expression for RH5 (e). For RHD, the expressed DEL phenotype retains its alphanumeric label `D+el`. This expression label and a structural deletion token describe different observations. [RH phenotype correction](https://github.com/limcintyre/RBCeq2/commit/5fa34a9ae68326e6fa21ebd096e034f4d1df32f7)
 

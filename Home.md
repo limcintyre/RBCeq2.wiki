@@ -2,13 +2,13 @@
 
 **NOT FOR CLINICAL USE**
 
-**Version guide.** This page describes the v2.4.5 development preview with database v2.5.2. The published release is v2.4.4 with database v2.5.1. For that release, use the [v2.4.4 guide](https://github.com/limcintyre/RBCeq2/wiki/Home/aad8e730b22857af8cfda526c2488127a8296ad3).
+**Version guide.** This guide covers RBCeq2 **v2.4.5** with database **v2.5.2**. For RBCeq2 v2.4.4 with database v2.5.1, use the [v2.4.4 guide](https://github.com/limcintyre/RBCeq2/wiki/Home/aad8e730b22857af8cfda526c2488127a8296ad3).
 
 The v2.4.4 release also includes downloadable PDFs of the user guide and the worked debug examples. [Download the v2.4.4 guides](https://github.com/limcintyre/RBCeq2/releases/tag/v2.4.4).
 
 RBCeq2 infers blood group genotypes and phenotypes from calls supplied in a VCF or gVCF. It compares those calls with curated ISBT allele definitions and excludes candidate alleles and combinations that contradict the evidence. The debug log records why each candidate was removed. [Use Debug to understand the output](https://github.com/limcintyre/RBCeq2/wiki/Use-Debug-to-understand-the-output).
 
-## What changed in the v2.4.5 preview
+## What changed in v2.4.5
 
 - Native gVCF support uses reference and no-call blocks at the database positions they cover.
 - Optional `--strict` reports `Undetermined` when an explicitly missing defining genotype prevents a reference assignment. An absent VCF row can still lead to reference fallback.
@@ -37,17 +37,10 @@ RBCeq2 infers blood group genotypes and phenotypes from calls supplied in a VCF 
 
 ## Install and check the version
 
-Use Python 3.12 or later. For the **published release** (package v2.4.4, database v2.5.1), install from PyPI.
+Use Python 3.12 or later and install RBCeq2 v2.4.5 from PyPI. [PyPI package](https://pypi.org/project/rbceq2/2.4.5/)
 
 ```bash
-python -m pip install rbceq2==2.4.4
-rbceq2 --version
-```
-
-For the **v2.4.5 preview** described here (database v2.5.2), install the pinned development revision in a separate Python environment. This command requires Git. [README for this revision](https://github.com/limcintyre/RBCeq2/blob/ecae691ec59b3c50fdb946177d699f3b9a48e461/README.md).
-
-```bash
-python -m pip install "git+https://github.com/limcintyre/RBCeq2.git@ecae691ec59b3c50fdb946177d699f3b9a48e461"
+python -m pip install rbceq2==2.4.5
 rbceq2 --version
 ```
 
@@ -478,7 +471,7 @@ The bundled `db.tsv` is RBCeq2's curated representation of ISBT allele definitio
 
 The v2.5.2 HPA changes cover 71 allele rows across 35 systems. The earlier database used GRCh37 positions in the GRCh38 column for every HPA system. Re-run earlier GRCh38 HPA analyses with the corrected database and `--HPAs`. On GRCh37 the coordinates for HPA4 and HPA14 also change. HPA15 is on chromosome 6, with `HPA15*02` as reference and `HPA15*01` defined by A>C. The database also corrects coding annotations for HPA13, HPA16 and HPA35 and removes `HPA1*01W` on both builds.
 
-For `RHCE*02.10.01` and `RHCE*02.10.02`, the uncertainty applies to RH2 (C), whose expression can range from weak to negative. RH5 (e) is expressed, weak and partial. The corrected numeric definitions are `?2wpn` and `5wp`. [Database at the preview revision](https://github.com/limcintyre/RBCeq2/blob/ecae691ec59b3c50fdb946177d699f3b9a48e461/src/rbceq2/resources/db.tsv).
+For `RHCE*02.10.01` and `RHCE*02.10.02`, the uncertainty applies to RH2 (C), whose expression can range from weak to negative. RH5 (e) is expressed, weak and partial. The corrected numeric definitions are `?2wpn` and `5wp`. [Database bundled with v2.4.5](https://github.com/limcintyre/RBCeq2/blob/v2.4.5/src/rbceq2/resources/db.tsv).
 
 Some states implicit in allele nomenclature are made explicit in the database. The selected genome's reference sequence is not always the sequence associated with the reference blood group allele. This is why `_ref` and a reference allele name are different concepts.
 
