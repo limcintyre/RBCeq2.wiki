@@ -1,8 +1,84 @@
 # Understanding RBCeq2 debug output
 
-Worked examples for v2.4.4
-
 **NOT FOR CLINICAL USE**
+
+## Reading a v2.4.5 trace
+
+This section covers the pre-release v2.4.5 code at `ecae691` with database 2.5.2. For a v2.4.4 log, go straight to the 15 archived examples below. [Wiki home](https://github.com/limcintyre/RBCeq2/wiki/Home) · [v2.4.5 input and output guide](https://github.com/limcintyre/RBCeq2/blob/ecae691ec59b3c50fdb946177d699f3b9a48e461/README.md) · [Archived v2.4.4 examples](#archived-v244-worked-examples)
+
+Find the run UUID in the genotype TSV header and match it to the log. Check the genome build and options, especially `strict`, `no_filter` and `phased`. Search for `Sample: SAMPLE_ID BG Name: SYSTEM`. Read from that line through the underscore separator, then look for earlier warnings for the same sample and group. Some groups have no detailed block. The genotype and phenotype tables still give their reported results.
+
+### Worked example — one missing KEL genotype in two modes
+
+The synthetic sample `E2_no_call_diploid` has one GRCh38 record. At `chr7:142957921`, the REF is `G`, the ALT is `A`, and FILTER is `PASS`. Read the sample value `./.:30:99` against FORMAT `GT:DP:GQ`. The caller gave a depth of 30 and a genotype quality of 99 but left both GT slots missing. To reproduce the runs, save the VCF and use the commands below. [Synthetic KEL VCF](https://raw.githubusercontent.com/wiki/limcintyre/RBCeq2/assets/debug/E2_no_call_diploid.vcf)
+
+```bash
+rbceq2 --vcf E2_no_call_diploid.vcf --out kel_default --reference_genome GRCh38 --processes 1 --debug
+rbceq2 --vcf E2_no_call_diploid.vcf --out kel_strict --reference_genome GRCh38 --processes 1 --debug --strict
+```
+
+| What to look for | Default | With `--strict` |
+| --- | --- | --- |
+| `Vars` | `7:142957921_G_A : c.578C>T : No_data` | `7:142957921_G_A : c.578C>T : No_data` |
+| Candidate excluded | `KEL*01.01` under `no_call_at_defining_variant` | `KEL*01.01` under `no_call_at_defining_variant` |
+| Reference pair | Retained by fallback | `KEL*02/KEL*02` excluded under `reference_fallback_blocked_by_no_data` |
+| Reported genotype | `KEL*02/KEL*02` | `Undetermined/Undetermined` |
+| Alphanumeric phenotype | `K-,k+` | `Undetermined` |
+| Numeric phenotype | `KEL:-1,2` | `Undetermined` |
+
+`Raw` lists `KEL*01.01` because the input represents its defining change. The missing GT removes that candidate in both runs. The reference allele `KEL*02` requires the reference base at the same position. Default mode falls back to the reference pair. Strict mode records a second exclusion because the input leaves that base uncalled. The run-wide no-call summary identifies the locus in one of one samples in both runs. Read the genotype table to see which result the sample received.
+
+Download the two complete sample blocks and compare them side by side. Both keep the original timestamps. [Default KEL trace](https://raw.githubusercontent.com/wiki/limcintyre/RBCeq2/assets/debug/E2_KEL_default.txt) · [Strict KEL trace](https://raw.githubusercontent.com/wiki/limcintyre/RBCeq2/assets/debug/E2_KEL_strict.txt)
+
+```bash
+code --diff E2_KEL_default.txt E2_KEL_strict.txt
+```
+
+### Worked example — a gVCF block covering the same KEL site
+
+In this two-sample GRCh38 gVCF, a single `PASS` row starts at `chr7:142957920`. Its `<NON_REF>` block ends at `142957921` inclusive, so it covers the KEL-defining base one position beyond the start. Both samples share the same row and FILTER. The field order is `GT:MIN_DP:GQ`. [Synthetic KEL gVCF](https://raw.githubusercontent.com/wiki/limcintyre/RBCeq2/assets/debug/kel-reference-block.g.vcf)
+
+| Sample and field values | Default KEL genotype | Strict KEL genotype | Strict evidence |
+| --- | --- | --- | --- |
+| `WeakRef` · `0/0:3:30` | `KEL*02/KEL*02` | `KEL*02/KEL*02` | Reference was called. The minimum depth of 3 triggered a warning, and the log lists `7:142957921 depth=3 GQ=30`. |
+| `NoCall` · `./.:0:.` | `KEL*02/KEL*02` | `Undetermined/Undetermined` | The block supplied an explicit no-call. The KEL block records `reference_fallback_blocked_by_no_data`. |
+
+Every `KEL*02/KEL*02` result here has the phenotypes `K-,k+` and `KEL:-1,2`. Both strict phenotype cells for `NoCall` contain `Undetermined`. In the default run, the genotype table contains a KEL call for `NoCall` even though that log has **no sample/blood-group KEL block** for `NoCall`. Its `VCF/gVCF_block_target` line still records the projected `./.` at the KEL locus.
+
+```bash
+rbceq2 --vcf kel-reference-block.g.vcf --out block_default --reference_genome GRCh38 --debug
+rbceq2 --vcf kel-reference-block.g.vcf --out block_strict --reference_genome GRCh38 --debug --strict
+```
+
+Compare the complete `WeakRef` blocks and look in the strict run log for the separate depth warning. The strict `NoCall` block shows the excluded pair. [WeakRef default trace](https://raw.githubusercontent.com/wiki/limcintyre/RBCeq2/assets/debug/WeakRef_KEL_default.txt) · [WeakRef strict trace](https://raw.githubusercontent.com/wiki/limcintyre/RBCeq2/assets/debug/WeakRef_KEL_strict.txt) · [NoCall strict trace](https://raw.githubusercontent.com/wiki/limcintyre/RBCeq2/assets/debug/NoCall_KEL_strict.txt)
+
+```bash
+code --diff WeakRef_KEL_default.txt WeakRef_KEL_strict.txt
+```
+
+### Follow the input evidence
+
+| If the trace shows… | What to check in v2.4.5 |
+| --- | --- |
+| A missing or unexpected genotype | Read FORMAT on the actual row. GT must come first on rows used for inference. `0` denotes REF and positive indices identify ALTs in row order. Missing and partially missing ordinary GTs provide no usable genotype. A malformed called index can fail a sample. A shared FORMAT error can prevent a file from loading. |
+| A phase-dependent exclusion | Confirm `--phased` in the header. Find PS by its FORMAT key and use the phased GT orientation within a shared chromosome and phase set. An unphased `0/1` gives no orientation even if PS has a value. |
+| A reference result with no row at the exact locus | Look for a covering gVCF block. A retained reference block supplies the caller’s reference call at database loci within its interval. A missing block GT or a reference block rejected by FILTER leaves those loci uncalled. Without covering evidence, an omitted position can still receive a synthesized reference token in either mode. |
+| A strict warning alongside a named genotype | Strict mode reports accepted reference from blocks with recorded depth or GQ below 5. For depth it uses MIN_DP when available, otherwise DP. It also warns about uncalled database loci that led to no refusal. Each warning gives a count for the sample and group. Search the debug log for `Weak reference blocks` or `Uncalled loci without a refusal` to see the loci. Both warnings leave the result in place. |
+| A missing reference slot | Follow the named exclusion. Strict mode can replace the unsupported slot with `Undetermined` while retaining an independently supported allele. If any reported candidate has an unnamed slot, both phenotype tables include `Undetermined` alongside any phenotypes from fully named candidates. |
+| A token in `Vars_unused` | The debug block can include reference tokens and uncalled evidence. With `--unused_variants`, the optional `PREFIX_unused_variants.tsv` lists called, unused variants at database positions, with coding annotation, zygosity and FILTER. It omits `_ref` and no-calls, works without `--debug` and can report variants for groups with no debug block. |
+| A structural match | Read the `BIG VARIANT fuzzy matching map` to compare the input event with the database token. The default `--min_size` is 10 bp. Eligibility for this size-based matching alone does not establish that two events have the same sequence. |
+
+For gVCF input, `<NON_REF>` and `<*>` stand for unspecified alternates. Search the log for `VCF/gVCF_block_source` and `VCF/gVCF_block_target` to trace a reference or missing block from its original interval to a database position. For a discarded reference block, `VCF/gVCF_block_reference_not_established` records the FILTER and the change to a missing GT. `--no_filter` bypasses FILTER-based exclusion, including on blocks. An explicit missing GT still supplies missing evidence in both modes.
+
+### Reading RH annotations
+
+In a supported long-read `--RH` run, read the coding annotation beside the genomic token for the selected build. For example, on GRCh38, `1:25420739_G_C` in RHCE maps to `c.48C>G`, and `1:25321953_TTTCTGG_T` in RHD maps to `c.1219_1224delTTCTGG`. A displayed `(None)` means this exact token lacks a coding annotation. Read its genotype state separately. [Build-specific transcript mappings](https://github.com/limcintyre/RBCeq2/blob/ecae691ec59b3c50fdb946177d699f3b9a48e461/src/rbceq2/core_logic/constants.py)
+
+For `RHCE*02.10.01` and `RHCE*02.10.02`, database 2.5.2 places uncertain expression on RH2 (C) and records weak partial expression for RH5 (e). For RHD, the expressed DEL phenotype retains its alphanumeric label `D+el`. This expression label and a structural deletion token describe different observations. [RH phenotype correction](https://github.com/limcintyre/RBCeq2/commit/5fa34a9ae68326e6fa21ebd096e034f4d1df32f7)
+
+## Archived v2.4.4 worked examples
+
+Everything below describes v2.4.4 with database 2.5.1. The result strings, warning text and allele definitions in these examples come from those saved runs. Use the v2.4.5 section above for current behavior, particularly for explicit no-calls and phenotype output. [Original wiki revision](https://github.com/limcintyre/RBCeq2/wiki/Use-Debug-to-understand-the-output/aad8e730b22857af8cfda526c2488127a8296ad3)
 
 Use `--debug` to follow a result from its variant evidence to the retained genotype and phenotype. This companion explains 15 worked examples, from a simple pair to phasing, exclusions, structural deletions and haploid encoding.
 

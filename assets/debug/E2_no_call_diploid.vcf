@@ -1,0 +1,7 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr7,length=159345973>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Depth">
+##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype quality">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	E2_no_call_diploid
+chr7	142957921	.	G	A	50	PASS	.	GT:DP:GQ	./.:30:99

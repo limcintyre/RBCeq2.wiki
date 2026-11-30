@@ -1,0 +1,52 @@
+2026-11-30 11:46:00.448 | DEBUG    | Sample: E2_no_call_diploid BG Name: KEL
+
+#Results:
+Genotypes count: 1
+Genotypes: Undetermined/Undetermined
+Phenotypes (numeric): Undetermined
+Phenotypes (alphanumeric): Undetermined
+
+#Data:
+Vars: 
+7:142957921_G_A : c.578C>T : No_data
+Vars_phase: 
+
+Vars_phase_set: 
+
+
+Vars_unused: 
+
+Vars_unused_phase: 
+
+Vars_unused_phase_set: 
+
+
+Vars_unused_FILTERs: 
+
+Raw: 
+Allele 
+ genotype: KEL*01.01 
+ defining_variants: 
+		7:142957921_G_A 
+ weight_geno: 1000 
+ phenotype: KEL:1,-2 or K+,k- 
+ reference: False 
+
+
+2026-11-30 11:46:00.448 | DEBUG    | ### Filters applied ###:
+
+2026-11-30 11:46:00.448 | DEBUG    | 
+no_call_at_defining_variant: Allele 
+ genotype: KEL*01.01 
+ defining_variants: 
+		7:142957921_G_A 
+ weight_geno: 1000 
+ phenotype: KEL:1,-2 or K+,k- 
+ reference: False 
+
+
+2026-11-30 11:46:00.448 | DEBUG    | 
+reference_fallback_blocked_by_no_data: Pair(Genotype: KEL*02/KEL*02 Phenotype: numeric KEL:-1,2/KEL:-1,2 alphanumeric: K-,k+/K-,k+) #
+
+2026-11-30 11:46:00.448 | DEBUG    | 
+__________________________________________

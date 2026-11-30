@@ -1,0 +1,41 @@
+2026-11-30 11:46:51.231 | DEBUG    | Sample: WeakRef BG Name: KEL
+
+#Results:
+Genotypes count: 1
+Genotypes: KEL*02/KEL*02
+Phenotypes (numeric): KEL:-1,2
+Phenotypes (alphanumeric): K-,k+
+
+#Data:
+Vars: 
+7:142957921_ref : c.578C : Homozygous
+Vars_phase: 
+
+Vars_phase_set: 
+
+
+Vars_unused: 
+
+Vars_unused_phase: 
+
+Vars_unused_phase_set: 
+
+
+Vars_unused_FILTERs: 
+
+Raw: 
+Allele 
+ genotype: KEL*02 
+ defining_variants: 
+		7:142957921_ref 
+ weight_geno: 1000 
+ phenotype: KEL:-1,2 or K-,k+ 
+ reference: True 
+
+
+2026-11-30 11:46:51.231 | DEBUG    | ### Filters applied ###:
+
+2026-11-30 11:46:51.231 | DEBUG    | No filters were applied
+
+2026-11-30 11:46:51.231 | DEBUG    | 
+__________________________________________
