@@ -2,8 +2,10 @@
 
 NOT FOR CLINICAL USE.
 
-This document records a deliberate deviation from the genomic definitions in the ISBT
-blood group database. For five glycophorin hybrid alleles RBCeq2 does not match the
+This document documents a deliberate deviation from the genomic definitions in the ISBT
+blood group database. We seek input re our understanding of this.
+
+For five glycophorin hybrid alleles RBCeq2 does not match the
 genomic changes ISBT lists. It matches a recorded form: the changes that ISBT's own
 description of the hybrid amounts to when laid on the reference genome.
 
